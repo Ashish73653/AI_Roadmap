@@ -1,4 +1,4 @@
-export type NavTab = 'overview' | 'today' | 'syllabus' | 'projects' | 'interview';
+export type NavTab = 'overview' | 'today' | 'planner' | 'syllabus' | 'projects' | 'interview';
 
 export type ProjectStage = 'Not started' | 'Planning' | 'Building' | 'Benchmarking' | 'Completed';
 
@@ -14,6 +14,16 @@ export interface LearningLogEntry {
   createdAt: string;
 }
 
+export interface DayPlan {
+  partNumber: number;
+  note: string;
+}
+
+export interface AlarmConfig {
+  enabled: boolean;
+  time: string; // HH:MM
+}
+
 export interface TrackerState {
   version: 1;
   /** Map of itemId -> ISO timestamp when completed */
@@ -26,4 +36,12 @@ export interface TrackerState {
   dsaDays: Record<string, boolean>;
   /** Daily target in minutes */
   dailyGoalMinutes: number;
+  /** Topic IDs pinned to Today's Study Queue */
+  todayQueue: string[];
+  /** Weekly planner: Mon..Sun -> { partNumber, note } */
+  weeklyPlan: Record<string, DayPlan>;
+  /** Daily study reminder alarm */
+  alarm: AlarmConfig;
+  /** Sound effects enabled */
+  soundEnabled: boolean;
 }

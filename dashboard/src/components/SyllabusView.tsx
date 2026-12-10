@@ -9,6 +9,7 @@ import {
   Wrench,
   Sparkles,
   CheckCheck,
+  Pin,
 } from 'lucide-react';
 import { ROADMAP_PARTS } from '../data/roadmapData';
 import { getLocalDateKey } from '../hooks/useTrackerState';
@@ -27,6 +28,7 @@ interface SyllabusViewProps {
   }[];
   onToggleItem: (id: string) => void;
   onSetItemsCompleted: (ids: string[], completed: boolean) => void;
+  onToggleQueueItem: (id: string) => void;
 }
 
 export const SyllabusView: React.FC<SyllabusViewProps> = ({
@@ -36,6 +38,7 @@ export const SyllabusView: React.FC<SyllabusViewProps> = ({
   partStats,
   onToggleItem,
   onSetItemsCompleted,
+  onToggleQueueItem,
 }) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'todo' | 'done'>('all');
@@ -272,30 +275,45 @@ export const SyllabusView: React.FC<SyllabusViewProps> = ({
                           {item.group}
                         </div>
                       )}
-                      <button
-                        onClick={() => onToggleItem(item.id)}
+                      <div
                         className={`flex items-start gap-2 p-2 rounded-md border text-left transition-colors ${
                           checked
                             ? 'bg-[#238636]/10 border-[#3fb950]/25 text-[#8b949e]'
                             : 'bg-[#0d1117] hover:bg-[#1c2128] border-[#30363d] text-[#e6edf3]'
                         }`}
                       >
-                        {checked ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#3fb950] shrink-0 mt-0.5" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-[#484f58] shrink-0 mt-0.5" />
-                        )}
-                        <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                          <span className={`text-xs leading-snug ${checked ? 'line-through' : ''}`}>
-                            {item.text.replace(/`/g, '')}
-                          </span>
-                          {today && (
-                            <span className="shrink-0 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#1f6feb]/20 text-[#58a6ff]">
-                              Today
-                            </span>
+                        <button
+                          onClick={() => onToggleItem(item.id)}
+                          className="flex items-start gap-2 flex-1 min-w-0 text-left"
+                        >
+                          {checked ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#3fb950] shrink-0 mt-0.5" />
+                          ) : (
+                            <Circle className="w-4 h-4 text-[#484f58] shrink-0 mt-0.5" />
                           )}
-                        </div>
-                      </button>
+                          <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                            <span className={`text-xs leading-snug ${checked ? 'line-through' : ''}`}>
+                              {item.text.replace(/`/g, '')}
+                            </span>
+                            {today && (
+                              <span className="shrink-0 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#1f6feb]/20 text-[#58a6ff]">
+                                Today
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => onToggleQueueItem(item.id)}
+                          title={state.todayQueue.includes(item.id) ? 'Unpin from Today Queue' : 'Pin to Today Queue'}
+                          className={`p-1 rounded transition-colors shrink-0 ${
+                            state.todayQueue.includes(item.id)
+                              ? 'text-indigo-400 bg-indigo-500/15'
+                              : 'text-slate-600 hover:text-slate-300'
+                          }`}
+                        >
+                          <Pin className="w-3 h-3" />
+                        </button>
+                      </div>
                     </React.Fragment>
                   );
                 })}

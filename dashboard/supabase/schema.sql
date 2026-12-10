@@ -7,6 +7,7 @@ create table if not exists public.roadmap_state (
   project_stages jsonb not null default '{}'::jsonb,
   dsa_days jsonb not null default '{}'::jsonb,
   daily_goal_minutes integer not null default 60,
+  planner_data jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
