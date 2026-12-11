@@ -16,6 +16,7 @@ import {
   BellRing,
   X,
   Search,
+  Download,
 } from 'lucide-react';
 import { useTrackerState } from './hooks/useTrackerState';
 import { isSupabaseConfigured } from './lib/supabase';
@@ -70,7 +71,26 @@ export function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [alarmRinging, setAlarmRinging] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null>(null);
   const lastFiredMinute = useRef<string>('');
+
+  // Capture PWA beforeinstallprompt event
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> });
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    triggerHaptic(12);
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   // Ctrl+K / Cmd+K shortcut for Command Palette
   useEffect(() => {
@@ -176,6 +196,16 @@ export function App() {
                 ⌘K
               </kbd>
             </button>
+            {installPrompt && (
+              <button
+                onClick={handleInstallApp}
+                title="Install App on Device"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors shadow-sm"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Install</span>
+              </button>
+            )}
             <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#11151e] border border-white/[0.08] text-xs font-mono text-white">
               <Flame className="w-3.5 h-3.5 text-amber-400" />
               <span>{analytics.streak}d</span>
