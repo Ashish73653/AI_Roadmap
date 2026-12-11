@@ -15,6 +15,7 @@ import {
   VolumeX,
   BellRing,
   X,
+  Search,
 } from 'lucide-react';
 import { useTrackerState } from './hooks/useTrackerState';
 import { isSupabaseConfigured } from './lib/supabase';
@@ -28,6 +29,7 @@ import { InterviewView } from './components/InterviewView';
 import { BackupModal } from './components/BackupModal';
 import { AuthModal } from './components/AuthModal';
 import { ConfettiBurst } from './components/ConfettiBurst';
+import { CommandPalette } from './components/CommandPalette';
 import type { NavTab } from './types/tracker';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -66,8 +68,23 @@ export function App() {
   const [activePartNumber, setActivePartNumber] = useState<number>(1);
   const [backupOpen, setBackupOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [alarmRinging, setAlarmRinging] = useState(false);
   const lastFiredMinute = useRef<string>('');
+
+  // Ctrl+K / Cmd+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((o) => !o);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Daily study alarm checker
   useEffect(() => {
@@ -149,6 +166,16 @@ export function App() {
           </button>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#11151e] hover:bg-white/[0.06] border border-white/[0.08] text-xs text-slate-400 hover:text-white transition-colors"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Search...</span>
+              <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/[0.06] text-slate-400">
+                ⌘K
+              </kbd>
+            </button>
             <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-[#11151e] border border-white/[0.08] text-xs font-mono text-white">
               <Flame className="w-3.5 h-3.5 text-amber-400" />
               <span>{analytics.streak}d</span>
@@ -329,6 +356,16 @@ export function App() {
         onClose={() => setAuthOpen(false)}
         user={user}
         syncStatus={syncStatus}
+      />
+
+      <CommandPalette
+        isOpen={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        completedItems={state.completedItems}
+        onNavigate={handleNavigate}
+        onOpenPart={handleOpenPart}
+        onToggleItem={toggleItem}
+        onToggleDsaToday={() => toggleDsaDay(analytics.todayKey)}
       />
     </div>
   );
